@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Petals and Pot – Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+<style>
+
+/* ================================================================
+   RESET & VARIABLES
+================================================================ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --sidebar-w:    160px;
+  --green:        #2dba4e;
+  --green-dark:   #1e9e3e;
+  --green-pale:   #e8f7ec;
+  --sidebar-bg:   #ffffff;
+  --topbar-bg:    #ffffff;
+  --body-bg:      #f0f2f5;
+  --card-bg:      #ffffff;
+  --text:         #1a1a2e;
+  --text-muted:   #8a92a0;
+  --border:       #e4e8ef;
+  --radius:       12px;
+  --shadow:       0 2px 12px rgba(0,0,0,.06);
+  --font:         'Nunito', sans-serif;
+  --orange:       #f5a623;
+  --purple:       #7c5cbf;
+  --task-water-bg:#e8f5e9;
+  --task-feed-bg: #fff8e7;
+  --task-sun-bg:  #ede7f6;
+}
+
+html, body {
+  height: 100%;
+  font-family: var(--font);
+  background: var(--body-bg);
+  color: var(--text);
+  overflow: hidden;
+}
+
+/* ================================================================
+   APP SHELL
+================================================================ */
+.app {
+  display: flex;
+  height: 100vh;
+  width: 100vw;
+}
+
+/* ================================================================
+   SIDEBAR
+================================================================ */
+.sidebar {
+  width: var(--sidebar-w);
+  min-width: var(--sidebar-w);
+  background: var(--sidebar-bg);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  z-index: 10;
+}
+
+/* Brand */
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 18px 16px 16px;
+  border-bottom: 1px solid var(--border);
+}
+.brand-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--green);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.brand-icon svg { width: 22px; height: 22px; fill: #fff; }
+.brand-text { line-height: 1.2; }
+.brand-text strong { display: block; font-size: .82rem; font-weight: 800; color: var(--text); }
+.brand-text span   { font-size: .65rem; color: var(--text-muted); font-weight: 500; }
+
+/* Nav */
+.nav {
+  flex: 1;
+  padding: 20px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: 9px;
+  font-size: .78rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: all .18s;
+  text-decoration: none;
+}
+.nav-item:hover  { background: var(--green-pale); color: var(--green); }
+.nav-item.active { background: var(--green-pale); color: var(--green); }
+.nav-item svg    { width: 16px; height: 16px; flex-shrink: 0; }
+
+/* Sidebar footer */
+.sidebar-footer {
+  padding: 14px 10px 20px;
+  border-top: 1px solid var(--border);
+}
+
+/* ================================================================
+   MAIN AREA
+================================================================ */
+.main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  min-width: 0;
+}
+
+/* Top Bar */
+.topbar {
+  background: var(--topbar-bg);
+  border-bottom: 1px solid var(--border);
+  height: 54px;
+  min-height: 54px;
+  display: flex;
+  align-items: center;
+  padding: 0 24px;
+  gap: 14px;
+}
+.topbar-title { font-size: 1.15rem; font-weight: 800; color: var(--text); flex: 1; }
+
+.search-box {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #f5f6fa;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 6px 14px;
+  width: 200px;
+}
+.search-box svg { width: 14px; height: 14px; stroke: var(--text-muted); fill: none; stroke-width: 2; flex-shrink: 0; }
+.search-box input {
+  border: none;
+  background: transparent;
+  outline: none;
+  font-size: .78rem;
+  color: var(--text);
+  font-family: var(--font);
+  width: 100%;
+}
+.search-box input::placeholder { color: var(--text-muted); }
+
+.btn-add {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--green);
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  padding: 7px 14px;
+  font-size: .78rem;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: var(--font);
+  transition: background .18s;
+  white-space: nowrap;
+}
+.btn-add:hover { background: var(--green-dark); }
+.btn-add svg   { width: 14px; height: 14px; fill: #fff; }
+
+.notif-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background .18s;
+}
+.notif-btn:hover { background: var(--green-pale); }
+.notif-btn svg   { width: 16px; height: 16px; stroke: var(--text-muted); fill: none; stroke-width: 2; }
+
+/* ================================================================
+   CONTENT AREA
+================================================================ */
+.content {
+  flex: 1;
+  overflow-y: auto;
+  padding: 24px 24px 32px;
+}
+.content::-webkit-scrollbar       { width: 4px; }
+.content::-webkit-scrollbar-track { background: transparent; }
+.content::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+/* Section helpers */
+.sec-title {
+  font-size: 1.1rem;
+  font-weight: 800;
+  color: var(--text);
+  margin-bottom: 14px;
+}
+.date-label { font-size: .78rem; font-weight: 700; color: var(--green); }
+
+/* ================================================================
+   DAILY TASKS
+================================================================ */
+.tasks-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-bottom: 26px;
+}
+.task-card {
+  border-radius: 10px;
+  padding: 14px 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.task-card.water { background: var(--task-water-bg); }
+.task-card.feed  { background: var(--task-feed-bg);  }
+.task-card.sun   { background: var(--task-sun-bg);   }
+
+.task-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.task-icon.wi { background: #c8eecf; }
+.task-icon.fi { background: #fde9b0; }
+.task-icon.si { background: #d9cff0; }
+.task-icon svg { width: 20px; height: 20px; }
+
+.task-info strong {
+  display: block;
+  font-size: .82rem;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 2px;
+}
+.task-info span        { font-size: .72rem; font-weight: 600; }
+.task-info span.wc     { color: var(--green);  }
+.task-info span.fc     { color: var(--orange); }
+.task-info span.sc     { color: var(--purple); }
+
+/* ================================================================
+   PLANT COLLECTION GRID
+================================================================ */
+.collection-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+  margin-bottom: 28px;
+}
+
+/* Plant Card */
+.plant-card {
+  background: var(--card-bg);
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow: var(--shadow);
+  border: 1px solid var(--border);
+  cursor: pointer;
+  transition: transform .22s, box-shadow .22s;
+  animation: fadeSlideUp .4s ease both;
+}
+.plant-card:hover { transform: translateY(-4px); box-shadow: 0 8px 24px rgba(0,0,0,.10); }
+
+.plant-card:nth-child(1) { animation-delay: .04s; }
+.plant-card:nth-child(2) { animation-delay: .09s; }
+.plant-card:nth-child(3) { animation-delay: .14s; }
+.plant-card:nth-child(4) { animation-delay: .19s; }
+.plant-card:nth-child(5) { animation-delay: .24s; }
+.plant-card:nth-child(6) { animation-delay: .29s; }
+.plant-card:nth-child(7) { animation-delay: .34s; }
+.plant-card:nth-child(8) { animation-delay: .39s; }
+
+/* Plant art (image container) */
+.plant-art {
+  width: 100%;
+  height: 130px;
+  overflow: hidden;
+  position: relative;
+}
+
+/* Gradient fallback backgrounds */
+.plant-art.pa1 { background: linear-gradient(160deg, #e8f5e9, #c8e6c9); }
+.plant-art.pa2 { background: linear-gradient(160deg, #f3e5f5, #e1bee7); }
+.plant-art.pa3 { background: linear-gradient(160deg, #e3f2fd, #bbdefb); }
+.plant-art.pa4 { background: linear-gradient(160deg, #fff8e1, #ffecb3); }
+.plant-art.pa5 { background: linear-gradient(160deg, #fce4ec, #f8bbd9); }
+.plant-art.pa6 { background: linear-gradient(160deg, #e0f7fa, #b2ebf2); }
+.plant-art.pa7 { background: linear-gradient(160deg, #f1f8e9, #dcedc8); }
+.plant-art.pa8 { background: linear-gradient(160deg, #fff3e0, #ffe0b2); }
+
+/* ✅ Real image styles — required */
+.plant-art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  border-radius: 0;
+  transition: transform 0.3s ease;
+}
+.plant-art img:hover {
+  transform: scale(1.05);
+}
+
+/* Plant card text */
+.plant-info {
+  padding: 10px 12px 12px;
+  background: #f8f9fb;
+}
+.plant-info h4 { font-size: .78rem; font-weight: 700; color: var(--text); margin-bottom: 2px; }
+.plant-info p  { font-size: .68rem; color: var(--text-muted); }
+
+/* ================================================================
+   WEEKLY GROWTH CHART
+================================================================ */
+.wide-card {
+  background: var(--card-bg);
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+  padding: 20px;
+  min-height: 160px;
+}
+.wide-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 14px;
+}
+.wide-card-header h3 { font-size: .9rem; font-weight: 800; color: var(--text); }
+
+.chart-area {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  height: 90px;
+}
+.bar-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  flex: 1;
+}
+.bar {
+  width: 100%;
+  border-radius: 5px 5px 0 0;
+  transition: height .4s ease;
+}
+.bar.green { background: var(--green);  }
+.bar.light { background: #d1f0d9; }
+.bar-label { font-size: .62rem; color: var(--text-muted); font-weight: 600; }
+
+/* ================================================================
+   ANIMATION
+================================================================ */
+@keyframes fadeSlideUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <!-- ============================================================
+       SIDEBAR
+  ============================================================ -->
+  <aside class="sidebar">
+
+    <div class="brand">
+      <div class="brand-icon">
+        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+          <path d="M17 8C8 10 5.9 16.17 3.82 21.34L5.71 22l1-2.3A4.49 4.49 0 0 0 8 20C19 20 22 3 22 3c-1 2-8 4-8 4s2-6-7-7c0 0 6 1 5 6 0 0 3-3 5-2z"/>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <strong>Petals and Pot</strong>
+        <span>Indoor Garden Admin</span>
+      </div>
+    </div>
+
+    <nav class="nav">
+
+      <a href="#" class="nav-item active">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="7" height="7" rx="1"/>
+          <rect x="14" y="3" width="7" height="7" rx="1"/>
+          <rect x="3" y="14" width="7" height="7" rx="1"/>
+          <rect x="14" y="14" width="7" height="7" rx="1"/>
+        </svg>
+        My Pots
+      </a>
+
+      <a href="#" class="nav-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="9"/>
+          <polyline points="12 7 12 12 15 15"/>
+        </svg>
+        Schedule
+      </a>
+
+      <a href="#" class="nav-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+          <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+        </svg>
+        Plant Library
+      </a>
+
+      <a href="#" class="nav-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+        </svg>
+        Health Status
+      </a>
+
+    </nav>
+
+    <div class="sidebar-footer">
+      <a href="#" class="nav-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3"/>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+        </svg>
+        Settings
+      </a>
+    </div>
+
+  </aside>
+
+  <!-- ============================================================
+       MAIN
+  ============================================================ -->
+  <div class="main">
+
+    <!-- Top Bar -->
+    <header class="topbar">
+      <h1 class="topbar-title">Dashboard</h1>
+
+      <div class="search-box">
+        <svg viewBox="0 0 24 24">
+          <circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/>
+          <line x1="16.5" y1="16.5" x2="22" y2="22" stroke="currentColor" stroke-width="2"/>
+        </svg>
+        <input type="text" placeholder="Search plants......"/>
+      </div>
+
+      <button class="btn-add" id="addPlantBtn">
+        <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+        Add Plant
+      </button>
+
+      <div class="notif-btn">
+        <svg viewBox="0 0 24 24">
+          <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" stroke="currentColor" stroke-width="2" fill="none"/>
+          <path d="M13.73 21a2 2 0 0 1-3.46 0" stroke="currentColor" stroke-width="2" fill="none"/>
+        </svg>
+      </div>
+    </header>
+
+    <!-- Scrollable Content -->
+    <div class="content">
+
+      <!-- Daily Tasks Header Row -->
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <h2 class="sec-title" style="margin-bottom:0;">Daily Tasks</h2>
+        <span class="date-label">Sunday, March 22</span>
+      </div>
+
+      <!-- Daily Tasks Cards -->
+      <div class="tasks-grid">
+
+        <div class="task-card water">
+          <div class="task-icon wi">
+            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M12 2C12 2 5 10 5 14.5C5 18.09 8.13 21 12 21C15.87 21 19 18.09 19 14.5C19 10 12 2 12 2Z"
+                    fill="#2dba4e" stroke="#1e9e3e" stroke-width="1"/>
+            </svg>
+          </div>
+          <div class="task-info">
+            <strong>Today's Watering</strong>
+            <span class="wc">4 plants need water</span>
+          </div>
+        </div>
+
+        <div class="task-card feed">
+          <div class="task-icon fi">
+            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M17 8C8 10 5.9 16.17 3.82 21.34L5.71 22l1-2.3A4.49 4.49 0 0 0 8 20C19 20 22 3 22 3c-1 2-8 4-8 4s2-6-7-7c0 0 6 1 5 6z"
+                    fill="#f5a623" stroke="#e09418" stroke-width="0.5"/>
+            </svg>
+          </div>
+          <div class="task-info">
+            <strong>Feeding Schedule</strong>
+            <span class="fc">2 plants need nutrients</span>
+          </div>
+        </div>
+
+        <div class="task-card sun">
+          <div class="task-icon si">
+            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="12" cy="12" r="5" fill="#7c5cbf" stroke="#6347aa" stroke-width="0.5"/>
+              <line x1="12" y1="2"  x2="12" y2="5"  stroke="#7c5cbf" stroke-width="2" stroke-linecap="round"/>
+              <line x1="12" y1="19" x2="12" y2="22" stroke="#7c5cbf" stroke-width="2" stroke-linecap="round"/>
+              <line x1="2"  y1="12" x2="5"  y2="12" stroke="#7c5cbf" stroke-width="2" stroke-linecap="round"/>
+              <line x1="19" y1="12" x2="22" y2="12" stroke="#7c5cbf" stroke-width="2" stroke-linecap="round"/>
+              <line x1="4.22"  y1="4.22"  x2="6.34"  y2="6.34"  stroke="#7c5cbf" stroke-width="2" stroke-linecap="round"/>
+              <line x1="17.66" y1="17.66" x2="19.78" y2="19.78" stroke="#7c5cbf" stroke-width="2" stroke-linecap="round"/>
+              <line x1="19.78" y1="4.22"  x2="17.66" y2="6.34"  stroke="#7c5cbf" stroke-width="2" stroke-linecap="round"/>
+              <line x1="6.34"  y1="17.66" x2="4.22"  y2="19.78" stroke="#7c5cbf" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div class="task-info">
+            <strong>Sunlight Check</strong>
+            <span class="sc">Rotating 3 sunflowers</span>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- My Plant Collection -->
+      <h2 class="sec-title">My Plant Collection</h2>
+
+      <div class="collection-grid">
+
+        <!-- ✅ Plant 1: Rose -->
+        <div class="plant-card">
+          <div class="plant-art pa1">
+            <img src="images/red rose.jpg" alt="Red Rose"/>
+          </div>
+          <div class="plant-info">
+            <h4>Red Rose</h4>
+            <p>Blooming · Pot A1</p>
+          </div>
+        </div>
+
+        <!-- ✅ Plant 2: Lavender -->
+        <div class="plant-card">
+          <div class="plant-art pa2">
+            <img src="images/lavender.jpg" alt="Lavender"/>
+          </div>
+          <div class="plant-info">
+            <h4>Lavender</h4>
+            <p>Fragrant · Pot B2</p>
+          </div>
+        </div>
+
+        <!-- ✅ Plant 3: Peace Lily -->
+        <div class="plant-card">
+          <div class="plant-art pa3">
+            <img src="images/peace lily.jpg" alt="Peace Lily"/>
+          </div>
+          <div class="plant-info">
+            <h4>Peace Lily</h4>
+            <p>Thriving · Pot C1</p>
+          </div>
+        </div>
+
+        <!-- ✅ Plant 4: Sunflower -->
+        <div class="plant-card">
+          <div class="plant-art pa4">
+            <img src="images/sunflower.jpg" alt="Sunflower"/>
+          </div>
+          <div class="plant-info">
+            <h4>Sunflower</h4>
+            <p>Growing · Pot D3</p>
+          </div>
+        </div>
+
+        <!-- ✅ Plant 5: Tulip -->
+        <div class="plant-card">
+          <div class="plant-art pa5">
+            <img src="images/pink tulip.jpg" alt="Pink Tulip"/>
+          </div>
+          <div class="plant-info">
+            <h4>Pink Tulip</h4>
+            <p>Blooming · Pot E2</p>
+          </div>
+        </div>
+
+        <!-- ✅ Plant 6: Snake Plant -->
+        <div class="plant-card">
+          <div class="plant-art pa6">
+            <img src="images/snake plant.jpg" alt="Snake Plant"/>
+          </div>
+          <div class="plant-info">
+            <h4>Snake Plant</h4>
+            <p>Healthy · Pot F1</p>
+          </div>
+        </div>
+
+        <!-- ✅ Plant 7: Daisy (fixed — was broken in previous version) -->
+        <div class="plant-card">
+          <div class="plant-art pa7">
+            <img src="images/white daisy.jpg" alt="White Daisy"/>
+          </div>
+          <div class="plant-info">
+            <h4>White Daisy</h4>
+            <p>Blooming · Pot G2</p>
+          </div>
+        </div>
+
+        <!-- ✅ Plant 8: Money Plant -->
+        <div class="plant-card">
+          <div class="plant-art pa8">
+            <img src="images/money plant.jpg" alt="Money Plant"/>
+          </div>
+          <div class="plant-info">
+            <h4>Money Plant</h4>
+            <p>Trailing · Pot H1</p>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Weekly Growth Chart -->
+      <div class="wide-card">
+        <div class="wide-card-header">
+          <h3>Weekly Growth Overview</h3>
+          <span style="font-size:.72rem; color:var(--text-muted); font-weight:600;">Last 7 days</span>
+        </div>
+        <div class="chart-area">
+          <div class="bar-wrap">
+            <div class="bar green" style="height:55px;"></div>
+            <span class="bar-label">Mon</span>
+          </div>
+          <div class="bar-wrap">
+            <div class="bar light" style="height:38px;"></div>
+            <span class="bar-label">Tue</span>
+          </div>
+          <div class="bar-wrap">
+            <div class="bar green" style="height:72px;"></div>
+            <span class="bar-label">Wed</span>
+          </div>
+          <div class="bar-wrap">
+            <div class="bar light" style="height:44px;"></div>
+            <span class="bar-label">Thu</span>
+          </div>
+          <div class="bar-wrap">
+            <div class="bar green" style="height:60px;"></div>
+            <span class="bar-label">Fri</span>
+          </div>
+          <div class="bar-wrap">
+            <div class="bar light" style="height:80px;"></div>
+            <span class="bar-label">Sat</span>
+          </div>
+          <div class="bar-wrap">
+            <div class="bar green" style="height:50px;"></div>
+            <span class="bar-label">Sun</span>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /content -->
+  </div><!-- /main -->
+</div><!-- /app -->
+
+<!-- ================================================================
+     JAVASCRIPT
+================================================================ -->
+<script>
+
+  /* ── Active nav item ── */
+  document.querySelectorAll('.nav-item').forEach(item => {
+    item.addEventListener('click', function(e) {
+      e.preventDefault();
+      document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+      this.classList.add('active');
+    });
+  });
+
+  /* ── Add Plant button feedback ── */
+  document.getElementById('addPlantBtn').addEventListener('click', function() {
+    const orig = this.innerHTML;
+    this.innerHTML = `<svg viewBox="0 0 24 24" style="width:14px;height:14px;fill:#fff"><path d="M20 6L9 17l-5-5"/></svg> Added!`;
+    this.style.background = '#1e9e3e';
+    setTimeout(() => {
+      this.innerHTML = orig;
+      this.style.background = '';
+    }, 1800);
+  });
+
+  /* ── Plant card click highlight ── */
+  document.querySelectorAll('.plant-card').forEach(card => {
+    card.addEventListener('click', function() {
+      this.style.outline = '2px solid var(--green)';
+      setTimeout(() => { this.style.outline = ''; }, 600);
+    });
+  });
+
+  /* ── Image error fallback: show gradient if image missing ── */
+  document.querySelectorAll('.plant-art img').forEach(img => {
+    img.addEventListener('error', function() {
+      this.style.display = 'none';
+    });
+  });
+
+</script>
+
+</body>
+</html>
